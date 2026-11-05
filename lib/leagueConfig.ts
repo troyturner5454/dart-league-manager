@@ -10,7 +10,7 @@ export const leagueConfig = {
   maxHighScore: 177,
 
   minHighCheckout: Number(
-    process.env.NEXT_PUBLIC_MIN_HIGH_CHECKOUT || 100
+    process.env.NEXT_PUBLIC_MIN_HIGH_CHECKOUT || 60
   ),
 
   maxHighCheckout: 170,
