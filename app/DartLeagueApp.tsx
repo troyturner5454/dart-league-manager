@@ -5,6 +5,8 @@ import Leaderboard from "./Leaderboard";
 import ChangePin from "./ChangePin";
 import InstallApp from "./InstallApp";
 import MatchHistory from "./MatchHistory";
+import Practice from "./Practice";
+import { getActivePractice } from "./practiceState";
 import { leagueConfig } from "../lib/leagueConfig";
 
 type Player = {
@@ -48,7 +50,7 @@ export default function DartLeagueApp({ players }: DartLeagueAppProps) {
   const [playerStats, setPlayerStats] = useState<PlayerStats>(emptyStats);
 
   const [screen, setScreen] = useState<
-    "login" | "dashboard" | "entry" | "leaderboard" | "history" | "changepin"
+    "login" | "dashboard" | "entry" | "leaderboard" | "history" | "changepin" | "practice"
   >("login");
 
   const [score180, setScore180] = useState(0);
@@ -116,7 +118,8 @@ export default function DartLeagueApp({ players }: DartLeagueAppProps) {
 
       await loadDashboardStats(result.player.id);
 
-      setScreen("dashboard");
+      // An unfinished practice opens again where you left it.
+      setScreen(getActivePractice(result.player.id) ? "practice" : "dashboard");
     } catch {
       setMessage("Could not connect to the login service.");
     } finally {
@@ -507,6 +510,19 @@ export default function DartLeagueApp({ players }: DartLeagueAppProps) {
     );
   }
 
+  if (screen === "practice" && loggedInPlayer) {
+    return (
+      <Practice
+        playerId={loggedInPlayer.id}
+        playerName={loggedInPlayer.name}
+        onBack={() => {
+          setMessage("");
+          setScreen("dashboard");
+        }}
+      />
+    );
+  }
+
   if (!loggedInPlayer) {
     return null;
   }
@@ -586,6 +602,17 @@ export default function DartLeagueApp({ players }: DartLeagueAppProps) {
         className="mt-3 w-full rounded-xl border border-slate-600 bg-slate-800 p-4 font-semibold"
       >
         View Match History
+      </button>
+
+      <button
+        type="button"
+        onClick={() => {
+          setMessage("");
+          setScreen("practice");
+        }}
+        className="mt-3 w-full rounded-xl border border-slate-600 bg-slate-800 p-4 font-semibold"
+      >
+        Practice
       </button>
 
       <button
