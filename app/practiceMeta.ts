@@ -380,11 +380,12 @@ export function x01Start(session: Session) {
 
 /** The 1 Hour Routine: results of each part, as saved. */
 export type RoutineDetails = {
-  s1: number[]; // Scoring Part 1: points of each run (20s)
-  s2: number[]; // Scoring Part 2: points of each run (20, 19, 18)
+  s1: number[]; // Scoring 20s: points of each run
+  s19?: number[]; // Scoring 19s: points of each run (not in older sessions)
+  s2: number[]; // Switching 20, 19, 18: points of each run
   s3: number[]; // Scoring Part 3: total of each visit
-  g1: number[]; // Around the Clock 1-20: furthest number of each attempt
-  g2: number[]; // Around the Clock 20-1: furthest number of each attempt
+  g1: number[]; // Around the Clock 1 to Bull: furthest step (1-21) of each attempt
+  g2?: number[]; // Around the Clock 20-1 (older sessions only; the part was removed)
   c: number[]; // Checkouts: finishes cleared in each run (of 30)
   b1: { f: number; b: number }[]; // Bullseye 66-80: finishes and bulls hit, per run
   b2: [number, number, number]; // Bullseye darts: Bull (50), Bull (25), miss
@@ -409,10 +410,11 @@ const best = (list: number[]) => (list.length > 0 ? Math.max(...list) : 0);
 export function routineParts(d: RoutineDetails) {
   return {
     s1: best(d.s1),
+    s19: best(d.s19 ?? []),
     s2: best(d.s2),
     s3: d.s3.filter((v) => v >= routineTarget(d.level)).length,
     g1: best(d.g1),
-    g2: best(d.g2),
+    g2: best(d.g2 ?? []),
     c: best(d.c),
     b1: best(d.b1.map((r) => r.f)),
     b2: d.b2[0],
@@ -426,7 +428,7 @@ export function routineScore(d: RoutineDetails) {
 
 function asRoutine(value: unknown): RoutineDetails | null {
   const o = asObject(value);
-  const lists = ["s1", "s2", "s3", "g1", "g2", "c", "b1"] as const;
+  const lists = ["s1", "s2", "s3", "g1", "c", "b1"] as const;
   if (!lists.every((k) => Array.isArray(o[k])) || !Array.isArray(o.b2)) return null;
   return o as unknown as RoutineDetails;
 }
@@ -825,7 +827,9 @@ function baseResultText(session: Session) {
       if (!r) return `${session.total_score ?? 0} routine pts`;
       const p = routineParts(r);
       const level = routineLevel(session) === "easy" ? "Easy" : "Hard";
-      return `${level}: ${session.total_score ?? 0} pts · Scoring ${p.s1}/${p.s2}/${p.s3} · Clock ${p.g1}/${p.g2} · Checkouts ${p.c}/30 · Bull finishes ${p.b1}, ${p.b2} hit`;
+      const scoring = [p.s1, ...(r.s19 ? [p.s19] : []), p.s2, p.s3].join("/");
+      const clock = r.g2 ? `${p.g1}/${p.g2}` : `${p.g1}`;
+      return `${level}: ${session.total_score ?? 0} pts · Scoring ${scoring} · Clock ${clock} · Checkouts ${p.c}/30 · Bull finishes ${p.b1}, ${p.b2} hit`;
     }
     case "shanghai": {
       const count = shanghaiCount(details.visits);

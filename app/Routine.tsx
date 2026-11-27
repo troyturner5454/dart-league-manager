@@ -40,7 +40,7 @@ type DrillProps = {
   onQuit: () => void;
 };
 
-type StepId = "warm" | "s1" | "s2" | "s3" | "g1" | "g2" | "c" | "b1" | "b2";
+type StepId = "warm" | "s1" | "s19" | "s2" | "s3" | "g1" | "c" | "b1" | "b2";
 
 type Report = (id: StepId, patch: Partial<RoutineDetails>, darts: number) => void;
 
@@ -53,21 +53,21 @@ const STEPS: { id: StepId; title: string; minutes: number; how: string }[] = [
   },
   {
     id: "g1",
-    title: "Around the Clock 1 to 20",
+    title: "Around the Clock 1 to Bull",
     minutes: 5,
-    how: "Hit the big single of 1, then 2, up to 20. You get 3 darts for each number. Hit it and move on. Miss all 3 and go back a number.",
-  },
-  {
-    id: "g2",
-    title: "Around the Clock 20 to 1",
-    minutes: 5,
-    how: "The same, from 20 down to 1. 3 darts for each number. Miss all 3 and go back a number.",
+    how: "Hit the big single of 1, then 2, up to 20, then finish on the Bull. You get 3 darts for each number. Hit it and move on. Miss all 3 and go back a number.",
   },
   {
     id: "s1",
     title: "Scoring: 20s",
     minutes: 5,
     how: "Throw at the 20. Single 1 point, double 2, treble 3. Your first miss ends the run, then start a new run. Your best run counts.",
+  },
+  {
+    id: "s19",
+    title: "Scoring: 19s",
+    minutes: 5,
+    how: "Throw at the 19. Single 1 point, double 2, treble 3. Your first miss ends the run, then start a new run. Your best run counts.",
   },
   {
     id: "s2",
@@ -118,14 +118,11 @@ function stepInfo(step: (typeof STEPS)[number], level: RoutineLevel) {
       how: `Throw 10 visits of 3 darts. Enter every dart. A visit of ${target} or more scores 1 point.`,
     };
   }
-  if (step.id === "g1" || step.id === "g2") {
+  if (step.id === "g1") {
     if (level === "easy") return step;
-    const down = step.id === "g2";
     return {
       ...step,
-      how: `${
-        down ? "The same, from 20 down to 1." : "Hit the big single of 1, then 2, up to 20."
-      } You get 3 darts for each number and must hit it 2 times to move on. Fewer than 2 hits from your 3 darts and you go back a number.`,
+      how: "Hit the big single of 1, then 2, up to 20, then finish on the Bull. You get 3 darts for each number and must hit it 2 times to move on. Fewer than 2 hits from your 3 darts and you go back a number.",
     };
   }
   if (step.id === "b1") {
@@ -153,10 +150,10 @@ function stepInfo(step: (typeof STEPS)[number], level: RoutineLevel) {
 
 const EMPTY: RoutineDetails = {
   s1: [],
+  s19: [],
   s2: [],
   s3: [],
   g1: [],
-  g2: [],
   c: [],
   b1: [],
   b2: [0, 0, 0],
@@ -420,7 +417,7 @@ function ScoreRuns({
   targets,
   report,
 }: {
-  id: "s1" | "s2";
+  id: "s1" | "s19" | "s2";
   targets: number[];
   report: Report;
 }) {
@@ -430,7 +427,7 @@ function ScoreRuns({
   useEffect(() => {
     const { runs, cur } = runsOf(log);
     const results = cur > 0 ? [...runs, cur] : runs;
-    report(id, id === "s1" ? { s1: results } : { s2: results }, log.length);
+    report(id, { [id]: results } as Partial<RoutineDetails>, log.length);
   }, [log, id, report]);
 
   const { runs, cur, since } = runsOf(log);
@@ -610,6 +607,8 @@ function ScoreVisits({ report, target }: { report: Report; target: number }) {
  * Hard: 3 darts at each number and you need 2 hits to move on; fewer than 2
  * and you go back one. `thrown` and `hits` are for the visit under way.
  */
+const BOARD_STEPS = 21; // 1 to 20, then the Bull
+
 function replayBoard(log: number[], hard = false) {
   let pos = 0;
   let streak = 0;
@@ -617,7 +616,7 @@ function replayBoard(log: number[], hard = false) {
   let thrown = 0;
   let hits = 0;
   for (const dart of log) {
-    if (pos >= 20) break;
+    if (pos >= BOARD_STEPS) break;
     if (hard) {
       thrown += 1;
       if (dart === 1) hits += 1;
@@ -650,12 +649,10 @@ function replayBoard(log: number[], hard = false) {
 
 function AroundBoard({
   id,
-  descending,
   report,
   level,
 }: {
-  id: "g1" | "g2";
-  descending: boolean;
+  id: "g1";
   report: Report;
   level: RoutineLevel;
 }) {
@@ -668,13 +665,13 @@ function AroundBoard({
   useEffect(() => {
     const { reached } = replayBoard(log, hard);
     const results = log.length > 0 ? [...attempts, reached] : attempts;
-    report(id, id === "g1" ? { g1: results } : { g2: results }, past + log.length);
+    report(id, { g1: results }, past + log.length);
   }, [log, attempts, past, id, report, hard]);
 
   const { pos, streak, reached, thrown, hits } = replayBoard(log, hard);
-  const done = pos >= 20;
-  const numberAt = (i: number) => (descending ? 20 - i : i + 1);
-  const labels = Array.from({ length: 20 }, (_, i) => numberAt(i));
+  const done = pos >= BOARD_STEPS;
+  const numberAt = (i: number) => (i >= 20 ? "Bull" : i + 1);
+  const labels = Array.from({ length: BOARD_STEPS }, (_, i) => numberAt(i));
   const states = labels.map((_, i) => (i < pos ? "p" : undefined));
 
   function throwDart(hit: boolean) {
@@ -683,20 +680,20 @@ function AroundBoard({
   }
 
   function again() {
-    setAttempts([...attempts, 20]);
+    setAttempts([...attempts, BOARD_STEPS]);
     setPast(past + log.length);
     setLog([]);
   }
 
   return (
     <>
-      <Boxes labels={labels} states={states} current={done ? -1 : pos} columns={10} />
+      <Boxes labels={labels} states={states} current={done ? -1 : pos} columns={7} />
 
       <div className="mt-4 grid grid-cols-2 gap-3">
         <Tile label="Darts" value={String(past + log.length)} />
         <Tile
           label="Furthest"
-          value={`${Math.max(reached, ...attempts, 0)} / 20`}
+          value={`${Math.max(reached, ...attempts, 0)} / ${BOARD_STEPS}`}
         />
       </div>
 
@@ -734,7 +731,7 @@ function AroundBoard({
         </>
       ) : (
         <div className="mt-4 rounded-2xl border border-green-700 bg-green-950 p-5 text-center">
-          <p className="text-xl font-bold">All 20 done in {log.length} darts</p>
+          <p className="text-xl font-bold">Board and Bull done in {log.length} darts</p>
           <button
             type="button"
             onClick={again}
@@ -1495,9 +1492,9 @@ export function HourRoutine({ onSave, onQuit }: DrillProps) {
   if (step >= STEPS.length) {
     const p = routineParts(details);
     const rows: [string, string][] = [
-      ["Around the Clock 1 to 20", `${p.g1} / 20`],
-      ["Around the Clock 20 to 1", `${p.g2} / 20`],
+      ["Around the Clock 1 to Bull", `${p.g1} / 21`],
       ["Scoring: 20s (best run)", `${p.s1} pts`],
+      ["Scoring: 19s (best run)", `${p.s19} pts`],
       ["Switching 20, 19, 18 (best run)", `${p.s2} pts`],
       [`Scoring: visits of ${target}+`, `${p.s3} / 10`],
       [`${stepInfo(STEPS.find((x) => x.id === "c") ?? STEPS[6], level).title} (best run)`, `${p.c} / 30`],
@@ -1569,16 +1566,12 @@ export function HourRoutine({ onSave, onQuit }: DrillProps) {
           </>
         )}
         {current.id === "s1" && <ScoreRuns id="s1" targets={[20]} report={report} />}
+        {current.id === "s19" && <ScoreRuns id="s19" targets={[19]} report={report} />}
         {current.id === "s2" && (
           <ScoreRuns id="s2" targets={[20, 19, 18]} report={report} />
         )}
         {current.id === "s3" && <ScoreVisits report={report} target={target} />}
-        {current.id === "g1" && (
-          <AroundBoard id="g1" descending={false} report={report} level={level} />
-        )}
-        {current.id === "g2" && (
-          <AroundBoard id="g2" descending={true} report={report} level={level} />
-        )}
+        {current.id === "g1" && <AroundBoard id="g1" report={report} level={level} />}
         {current.id === "c" &&
           (level === "hard" ? <HardCheckouts report={report} /> : <CheckoutsBlock report={report} />)}
         {current.id === "b1" && <BullFinishes report={report} level={level} />}

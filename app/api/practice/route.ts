@@ -459,8 +459,9 @@ function buildRow(drill: string, body: Record<string, unknown>): Row | string {
       !isIntArray(d.s1, 0, 1000, 0, 200) ||
       !isIntArray(d.s2, 0, 1000, 0, 200) ||
       !isIntArray(d.s3, 0, 180, 0, 10) ||
-      !isIntArray(d.g1, 0, 20, 0, 40) ||
-      !isIntArray(d.g2, 0, 20, 0, 40) ||
+      !isIntArray(d.g1, 0, 21, 0, 40) ||
+      (d.s19 !== undefined && !isIntArray(d.s19, 0, 1000, 0, 200)) ||
+      (d.g2 !== undefined && !isIntArray(d.g2, 0, 20, 0, 40)) ||
       !isIntArray(d.c, 0, 30, 0, 40) ||
       !Array.isArray(b1) ||
       b1.length > 40 ||
@@ -485,10 +486,12 @@ function buildRow(drill: string, body: Record<string, unknown>): Row | string {
     }
     const details = {
       s1: d.s1,
+      s19: d.s19 ?? [],
       s2: d.s2,
       s3: d.s3,
       g1: d.g1,
-      g2: d.g2,
+      // Only older app versions still send the removed 20 to 1 part.
+      ...(d.g2 !== undefined ? { g2: d.g2 } : {}),
       c: d.c,
       b1,
       b2,
