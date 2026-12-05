@@ -40,7 +40,7 @@ type DrillProps = {
   onQuit: () => void;
 };
 
-type StepId = "warm" | "s1" | "s19" | "s2" | "s3" | "g1" | "c" | "b1" | "b2";
+type StepId = "warm" | "s1" | "s19" | "s2" | "s3" | "g1" | "g2" | "c" | "b1" | "b2";
 
 type Report = (id: StepId, patch: Partial<RoutineDetails>, darts: number) => void;
 
@@ -48,7 +48,7 @@ const STEPS: { id: StepId; title: string; minutes: number; how: string }[] = [
   {
     id: "warm",
     title: "Warm-up",
-    minutes: 10,
+    minutes: 15,
     how: "Throw at 20, 6, 3, 11 and the Bull in any order. Start slow and loosen the arm, and follow through with your hand pointing at the board. A new throwing tip shows every minute. Nothing is scored.",
   },
   {
@@ -56,6 +56,12 @@ const STEPS: { id: StepId; title: string; minutes: number; how: string }[] = [
     title: "Around the Clock 1 to Bull",
     minutes: 5,
     how: "Hit the big single of 1, then 2, up to 20, then finish on the Bull. You get 3 darts for each number. Hit it and move on. Miss all 3 and go back a number.",
+  },
+  {
+    id: "g2",
+    title: "Around the Clock 20 to Bull",
+    minutes: 5,
+    how: "The same, from 20 down to 1, then finish on the Bull. 3 darts for each number. Hit it and move on. Miss all 3 and go back a number.",
   },
   {
     id: "s1",
@@ -118,11 +124,16 @@ function stepInfo(step: (typeof STEPS)[number], level: RoutineLevel) {
       how: `Throw 10 visits of 3 darts. Enter every dart. A visit of ${target} or more scores 1 point.`,
     };
   }
-  if (step.id === "g1") {
+  if (step.id === "g1" || step.id === "g2") {
     if (level === "easy") return step;
+    const down = step.id === "g2";
     return {
       ...step,
-      how: "Hit the big single of 1, then 2, up to 20, then finish on the Bull. You get 3 darts for each number and must hit it 2 times to move on. Fewer than 2 hits from your 3 darts and you go back a number.",
+      how: `${
+        down
+          ? "The same, from 20 down to 1, then finish on the Bull."
+          : "Hit the big single of 1, then 2, up to 20, then finish on the Bull."
+      } You get 3 darts for each number and must hit it 2 times to move on. Fewer than 2 hits from your 3 darts and you go back a number.`,
     };
   }
   if (step.id === "b1") {
@@ -154,6 +165,7 @@ const EMPTY: RoutineDetails = {
   s2: [],
   s3: [],
   g1: [],
+  g2: [],
   c: [],
   b1: [],
   b2: [0, 0, 0],
@@ -343,6 +355,12 @@ const WARMUP_TIPS = [
   "Release at the same point every time. A jerky release sends the dart high or low.",
   "Breathe out as you throw and stay relaxed. Shake out your shoulder if it gets tight.",
   "Read your misses. High or low is usually release timing. Left or right is usually your elbow or follow-through. Change one thing at a time.",
+  "Use the same grip every dart. A different grip sends the dart to a different place.",
+  "Aim for the middle of the target, not the edge. Group your darts tight and the score follows.",
+  "Don't change anything just because you missed. Throw the next dart with the same smooth motion.",
+  "Count a slow rhythm in your head: aim, draw back, throw, follow through.",
+  "Take a breath between visits. Pull your darts, step back and reset before you throw again.",
+  "In the last minutes, throw freely and smoothly so you start the routine relaxed.",
 ];
 
 /** One throwing tip per minute of the warm-up. */
@@ -649,10 +667,12 @@ function replayBoard(log: number[], hard = false) {
 
 function AroundBoard({
   id,
+  descending,
   report,
   level,
 }: {
-  id: "g1";
+  id: "g1" | "g2";
+  descending: boolean;
   report: Report;
   level: RoutineLevel;
 }) {
@@ -665,12 +685,12 @@ function AroundBoard({
   useEffect(() => {
     const { reached } = replayBoard(log, hard);
     const results = log.length > 0 ? [...attempts, reached] : attempts;
-    report(id, { g1: results }, past + log.length);
+    report(id, { [id]: results } as Partial<RoutineDetails>, past + log.length);
   }, [log, attempts, past, id, report, hard]);
 
   const { pos, streak, reached, thrown, hits } = replayBoard(log, hard);
   const done = pos >= BOARD_STEPS;
-  const numberAt = (i: number) => (i >= 20 ? "Bull" : i + 1);
+  const numberAt = (i: number) => (i >= 20 ? "Bull" : descending ? 20 - i : i + 1);
   const labels = Array.from({ length: BOARD_STEPS }, (_, i) => numberAt(i));
   const states = labels.map((_, i) => (i < pos ? "p" : undefined));
 
@@ -1426,7 +1446,7 @@ export function HourRoutine({ onSave, onQuit }: DrillProps) {
   // Start screen.
   if (step === -1) {
     return (
-      <Frame title="1 Hour Routine">
+      <Frame title="1 Hour 10 min Routine">
         <QuitControls started={false} onQuit={onQuit} />
         <LevelBullets value={level} onChange={setLevel} />
         <p className="mt-3 text-sm font-semibold text-slate-200">
@@ -1493,6 +1513,7 @@ export function HourRoutine({ onSave, onQuit }: DrillProps) {
     const p = routineParts(details);
     const rows: [string, string][] = [
       ["Around the Clock 1 to Bull", `${p.g1} / 21`],
+      ["Around the Clock 20 to Bull", `${p.g2} / 21`],
       ["Scoring: 20s (best run)", `${p.s1} pts`],
       ["Scoring: 19s (best run)", `${p.s19} pts`],
       ["Switching 20, 19, 18 (best run)", `${p.s2} pts`],
@@ -1531,7 +1552,7 @@ export function HourRoutine({ onSave, onQuit }: DrillProps) {
   // Ready screen for a part.
   if (!started) {
     return (
-      <Frame title={`1 Hour Routine: ${level === "easy" ? "Easy" : "Hard"}`} fitTitle>
+      <Frame title={`1 Hour 10 min Routine: ${level === "easy" ? "Easy" : "Hard"}`} fitTitle>
         <QuitControls started={step > 0} onQuit={onQuit} />
         <p className="mt-4 text-sm text-slate-400">
           Part {step + 1} of {STEPS.length}
@@ -1550,7 +1571,7 @@ export function HourRoutine({ onSave, onQuit }: DrillProps) {
   }
 
   return (
-    <Frame title={`1 Hour Routine: ${level === "easy" ? "Easy" : "Hard"}`} fitTitle>
+    <Frame title={`1 Hour 10 min Routine: ${level === "easy" ? "Easy" : "Hard"}`} fitTitle>
       <QuitControls started={true} onQuit={onQuit} />
       <Block key={current.id} index={step} level={level} onNext={next}>
         {current.id === "warm" && (
@@ -1571,7 +1592,12 @@ export function HourRoutine({ onSave, onQuit }: DrillProps) {
           <ScoreRuns id="s2" targets={[20, 19, 18]} report={report} />
         )}
         {current.id === "s3" && <ScoreVisits report={report} target={target} />}
-        {current.id === "g1" && <AroundBoard id="g1" report={report} level={level} />}
+        {current.id === "g1" && (
+          <AroundBoard id="g1" descending={false} report={report} level={level} />
+        )}
+        {current.id === "g2" && (
+          <AroundBoard id="g2" descending={true} report={report} level={level} />
+        )}
         {current.id === "c" &&
           (level === "hard" ? <HardCheckouts report={report} /> : <CheckoutsBlock report={report} />)}
         {current.id === "b1" && <BullFinishes report={report} level={level} />}

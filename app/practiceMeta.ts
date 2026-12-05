@@ -68,8 +68,8 @@ export type Session = {
  */
 export const DRILL_SECTIONS: { title: string; note: string; drills: DrillId[] }[] = [
   {
-    title: "1 Hour Routine",
-    note: "A guided hour with a timer for each drill",
+    title: "1 Hour 10 min Routine",
+    note: "A guided session with a timer for each drill",
     drills: ["hour_routine"],
   },
   {
@@ -181,8 +181,8 @@ export const DRILL_INFO: Record<DrillId, { title: string; blurb: string }> = {
     blurb: "101 with your 1st dart at the Bull, then double out. Easy 9 darts, Normal 6, Hard 3.",
   },
   hour_routine: {
-    title: "1 Hour Practice Routine",
-    blurb: "Warm-up, around the clock, scoring, checkouts and bullseye, each with its own timer. 60 minutes.",
+    title: "1 Hour 10 min Practice Routine",
+    blurb: "Warm-up, around the clock, scoring, checkouts and bullseye, each with its own timer. 70 minutes.",
   },
   shanghai: {
     title: "Shanghai",
@@ -378,14 +378,14 @@ export function x01Start(session: Session) {
   return X01_STARTS.includes(start) ? start : 0;
 }
 
-/** The 1 Hour Routine: results of each part, as saved. */
+/** The 1 Hour 10 min Routine: results of each part, as saved. */
 export type RoutineDetails = {
   s1: number[]; // Scoring 20s: points of each run
   s19?: number[]; // Scoring 19s: points of each run (not in older sessions)
   s2: number[]; // Switching 20, 19, 18: points of each run
   s3: number[]; // Scoring Part 3: total of each visit
   g1: number[]; // Around the Clock 1 to Bull: furthest step (1-21) of each attempt
-  g2?: number[]; // Around the Clock 20-1 (older sessions only; the part was removed)
+  g2?: number[]; // Around the Clock 20 to Bull: furthest step (1-21) of each attempt (not in sessions saved while the part was removed)
   c: number[]; // Checkouts: finishes cleared in each run (of 30)
   b1: { f: number; b: number }[]; // Bullseye 66-80: finishes and bulls hit, per run
   b2: [number, number, number]; // Bullseye darts: Bull (50), Bull (25), miss
