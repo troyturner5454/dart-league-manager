@@ -1459,6 +1459,13 @@ export function HourRoutine({ onSave, onQuit }: DrillProps) {
         <p className="mt-2 text-sm text-slate-400">
           To try one part, tap it to start there.
         </p>
+        <button
+          type="button"
+          onClick={() => setStep(0)}
+          className="mt-4 w-full rounded-xl bg-red-600 p-4 text-lg font-bold"
+        >
+          Start the routine
+        </button>
         <div className="mt-3 space-y-2">
           {STEPS.map((s, i) => (
             <button
@@ -1477,13 +1484,6 @@ export function HourRoutine({ onSave, onQuit }: DrillProps) {
             </button>
           ))}
         </div>
-        <button
-          type="button"
-          onClick={() => setStep(0)}
-          className="mt-5 w-full rounded-xl bg-red-600 p-4 text-lg font-bold"
-        >
-          Start the routine
-        </button>
       </Frame>
     );
   }
