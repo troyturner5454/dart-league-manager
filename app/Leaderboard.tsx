@@ -147,13 +147,23 @@ export default function Leaderboard({
       <div className="mt-6 flex items-center justify-between">
         <h2 className="text-xl font-bold">{labels[category]}</h2>
 
-        <button
-          type="button"
-          onClick={loadLeaderboard}
-          className="rounded-lg border border-slate-600 bg-slate-800 px-3 py-2"
-        >
-          Refresh
-        </button>
+        <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={loadLeaderboard}
+            className="rounded-lg border border-slate-600 bg-slate-800 px-3 py-2"
+          >
+            Refresh
+          </button>
+
+          <button
+            type="button"
+            onClick={onBack}
+            className="rounded-lg border border-slate-600 bg-slate-800 px-3 py-2"
+          >
+            Back
+          </button>
+        </div>
       </div>
 
       {loading && (

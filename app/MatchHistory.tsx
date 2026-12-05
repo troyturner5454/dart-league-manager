@@ -89,13 +89,23 @@ export default function MatchHistory({
           {history.length} match nights recorded
         </p>
 
-        <button
-          type="button"
-          onClick={loadHistory}
-          className="rounded-lg border border-slate-600 bg-slate-800 px-3 py-2 text-sm font-semibold"
-        >
-          Refresh
-        </button>
+        <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={loadHistory}
+            className="rounded-lg border border-slate-600 bg-slate-800 px-3 py-2 text-sm font-semibold"
+          >
+            Refresh
+          </button>
+
+          <button
+            type="button"
+            onClick={onBack}
+            className="rounded-lg border border-slate-600 bg-slate-800 px-3 py-2 text-sm font-semibold"
+          >
+            Back
+          </button>
+        </div>
       </div>
 
       {loading && (
