@@ -458,7 +458,7 @@ function buildRow(drill: string, body: Record<string, unknown>): Row | string {
       (level !== "easy" && level !== "hard") ||
       !isIntArray(d.s1, 0, 1000, 0, 200) ||
       !isIntArray(d.s2, 0, 1000, 0, 200) ||
-      !isIntArray(d.s3, 0, 180, 0, 10) ||
+      !isIntArray(d.s3, 0, 180, 0, 100) ||
       !isIntArray(d.g1, 0, 21, 0, 40) ||
       (d.s19 !== undefined && !isIntArray(d.s19, 0, 1000, 0, 200)) ||
       (d.g2 !== undefined && !isIntArray(d.g2, 0, 21, 0, 40)) ||

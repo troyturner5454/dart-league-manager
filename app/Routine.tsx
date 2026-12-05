@@ -83,7 +83,7 @@ const STEPS: { id: StepId; title: string; minutes: number; how: string }[] = [
   },
   {
     id: "s3",
-    title: "Scoring: 10 visits",
+    title: "Scoring: visits",
     minutes: 5,
     how: "",
   },
@@ -121,7 +121,7 @@ function stepInfo(step: (typeof STEPS)[number], level: RoutineLevel) {
     return {
       ...step,
       title: `Scoring: ${target} or more`,
-      how: `Throw 10 visits of 3 darts. Enter every dart. A visit of ${target} or more scores 1 point.`,
+      how: `Throw as many visits of 3 darts as you can before the time is up. Enter every dart. A visit of ${target} or more scores 1 point.`,
     };
   }
   if (step.id === "g1" || step.id === "g2") {
@@ -530,7 +530,7 @@ function ScoreRuns({
 }
 
 /* ------------------------------------------------------------------ */
-/* Scoring: 10 visits, 65 or more                                      */
+/* Scoring: as many visits as you get in the time; 55/65 or more scores  */
 /* ------------------------------------------------------------------ */
 
 function ScoreVisits({ report, target }: { report: Report; target: number }) {
@@ -544,7 +544,6 @@ function ScoreVisits({ report, target }: { report: Report; target: number }) {
   }
   const thisVisit = darts.slice(visits.length * 3);
   const total = thisVisit.reduce((sum, d) => sum + d, 0);
-  const done = visits.length >= 10;
   const last = visits.length > 0 ? visits[visits.length - 1] : null;
 
   useEffect(() => {
@@ -566,18 +565,10 @@ function ScoreVisits({ report, target }: { report: Report; target: number }) {
       <div className="mt-2 rounded-2xl border border-slate-700 bg-slate-800 px-3 py-2 text-center text-sm text-slate-300">
         Visits of {target}+ <strong className="text-lg text-white">{points}</strong>
         <span className="mx-2 text-slate-600">·</span>
-        Visit <strong className="text-lg text-white">{Math.min(visits.length + 1, 10)} / 10</strong>
+        Visits <strong className="text-lg text-white">{visits.length}</strong>
       </div>
 
-      {done ? (
-        <div className="mt-4 rounded-2xl border border-green-700 bg-green-950 p-5 text-center">
-          <p className="text-xl font-bold">All 10 visits done</p>
-          <p className="mt-1 text-slate-300">
-            {points} of 10 visits at {target} or more
-          </p>
-        </div>
-      ) : (
-        <>
+      <>
           <div className="mt-2 grid grid-cols-[1fr_auto] gap-3">
             <div
               ref={cardRef}
@@ -603,8 +594,7 @@ function ScoreVisits({ report, target }: { report: Report; target: number }) {
           </div>
 
           <DartPad mult={mult} setMult={setMult} onThrow={throwDart} compact rowMin={44} />
-        </>
-      )}
+      </>
 
       <UndoButton
         compact
@@ -1517,7 +1507,7 @@ export function HourRoutine({ onSave, onQuit }: DrillProps) {
       ["Scoring: 20s (best run)", `${p.s1} pts`],
       ["Scoring: 19s (best run)", `${p.s19} pts`],
       ["Switching 20, 19, 18 (best run)", `${p.s2} pts`],
-      [`Scoring: visits of ${target}+`, `${p.s3} / 10`],
+      [`Scoring: visits of ${target}+`, `${p.s3} of ${details.s3.length} visits`],
       [`${stepInfo(STEPS.find((x) => x.id === "c") ?? STEPS[6], level).title} (best run)`, `${p.c} / 30`],
       [`${stepInfo(STEPS.find((x) => x.id === "b1") ?? STEPS[7], level).title} (best run)`, `${p.b1} / 15`],
       ["Bullseye darts: Bull (50)", `${p.b2}`],
