@@ -103,7 +103,7 @@ const STEPS: { id: StepId; title: string; minutes: number; how: string }[] = [
     id: "b2",
     title: "Bullseye darts",
     minutes: 5,
-    how: "Practice the bull-up that starts a match: throw 1 dart at the Bullseye, then step back to the oche. Log each dart: Bull (50), Outer Bull (25) or a miss.",
+    how: "Practice the bull-up that starts a match: throw 1 dart at the Bullseye, then step back to the oche. Log each dart. Bull (50) scores 2 points, Outer Bull (25) scores 1 point, a miss scores 0.",
   },
 ];
 
@@ -1335,7 +1335,7 @@ function BullDarts({ report }: { report: Report }) {
       <div className="mt-4 grid grid-cols-3 gap-3">
         <Tile label="Bull (50)" value={String(bull)} />
         <Tile label="Bull (25)" value={String(outer)} />
-        <Tile label="Darts" value={String(log.length)} />
+        <Tile label="Points" value={String(bull * 2 + outer)} />
       </div>
       <HitLine hits={bull + outer} darts={log.length} />
 
@@ -1364,6 +1364,7 @@ function BullDarts({ report }: { report: Report }) {
           className="rounded-xl bg-red-600 p-4 text-lg font-bold"
         >
           Bull (50)
+          <span className="block text-sm font-semibold text-red-100">+2</span>
         </button>
         <button
           type="button"
@@ -1371,6 +1372,7 @@ function BullDarts({ report }: { report: Report }) {
           className="rounded-xl bg-green-600 p-4 text-lg font-bold"
         >
           Bull (25)
+          <span className="block text-sm font-semibold text-green-100">+1</span>
         </button>
         <button
           type="button"
@@ -1378,6 +1380,7 @@ function BullDarts({ report }: { report: Report }) {
           className="rounded-xl bg-amber-600 p-4 text-lg font-bold"
         >
           Miss
+          <span className="block text-sm font-semibold text-amber-100">0</span>
         </button>
       </div>
 
@@ -1420,6 +1423,7 @@ export function HourRoutine({ onSave, onQuit }: DrillProps) {
 
   const details: RoutineDetails = {
     ...results,
+    b2v: 2,
     level,
     darts: Object.values(dartMap).reduce((a, b) => a + b, 0),
   };
@@ -1510,7 +1514,7 @@ export function HourRoutine({ onSave, onQuit }: DrillProps) {
       [`Scoring: visits of ${target}+`, `${p.s3} of ${details.s3.length} visits`],
       [`${stepInfo(STEPS.find((x) => x.id === "c") ?? STEPS[6], level).title} (best run)`, `${p.c} / 30`],
       [`${stepInfo(STEPS.find((x) => x.id === "b1") ?? STEPS[7], level).title} (best run)`, `${p.b1} / 15`],
-      ["Bullseye darts: Bull (50)", `${p.b2}`],
+      ["Bullseye darts (points)", `${p.b2}`],
     ];
 
     return (

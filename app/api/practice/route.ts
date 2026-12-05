@@ -494,6 +494,7 @@ function buildRow(drill: string, body: Record<string, unknown>): Row | string {
       c: d.c,
       b1,
       b2,
+      b2v: 2,
       darts: d.darts,
       level,
     } as unknown as RoutineDetails;

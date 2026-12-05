@@ -389,6 +389,7 @@ export type RoutineDetails = {
   c: number[]; // Checkouts: finishes cleared in each run (of 30)
   b1: { f: number; b: number }[]; // Bullseye 66-80: finishes and bulls hit, per run
   b2: [number, number, number]; // Bullseye darts: Bull (50), Bull (25), miss
+  b2v?: number; // 2 = Bull (50) scores 2 and Bull (25) scores 1; older sessions score 1 per Bull (50)
   darts: number;
   level?: "easy" | "hard"; // Saved sessions without a level are Hard (the original rules)
 };
@@ -417,7 +418,7 @@ export function routineParts(d: RoutineDetails) {
     g2: best(d.g2 ?? []),
     c: best(d.c),
     b1: best(d.b1.map((r) => r.f)),
-    b2: d.b2[0],
+    b2: d.b2v === 2 ? d.b2[0] * 2 + d.b2[1] : d.b2[0],
   };
 }
 
@@ -829,7 +830,7 @@ function baseResultText(session: Session) {
       const level = routineLevel(session) === "easy" ? "Easy" : "Hard";
       const scoring = [p.s1, ...(r.s19 ? [p.s19] : []), p.s2, p.s3].join("/");
       const clock = r.g2 ? `${p.g1}/${p.g2}` : `${p.g1}`;
-      return `${level}: ${session.total_score ?? 0} pts · Scoring ${scoring} · Clock ${clock} · Checkouts ${p.c}/30 · Bull finishes ${p.b1}, ${p.b2} hit`;
+      return `${level}: ${session.total_score ?? 0} pts · Scoring ${scoring} · Clock ${clock} · Checkouts ${p.c}/30 · Bull finishes ${p.b1}, Bull darts ${p.b2} ${r.b2v === 2 ? "pts" : "hit"}`;
     }
     case "shanghai": {
       const count = shanghaiCount(details.visits);
