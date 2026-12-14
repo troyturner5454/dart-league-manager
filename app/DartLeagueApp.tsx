@@ -544,7 +544,17 @@ export default function DartLeagueApp({ players }: DartLeagueAppProps) {
           </p>
         </div>
 
-        <div className="text-6xl">🎯</div>
+        <div className="flex flex-col items-end gap-2">
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="rounded-lg border border-slate-600 bg-slate-800 px-3 py-2 text-sm font-semibold"
+          >
+            Log Out
+          </button>
+
+          <div className="text-6xl">🎯</div>
+        </div>
       </div>
 
       <h2 className="mt-8 text-xl font-bold">Season Statistics</h2>
